@@ -1,0 +1,14 @@
+.git
+node_modules
+dist
+**/node_modules
+**/dist
+extension
+mcp
+worker
+docs
+e2e
+playwright-report
+test-results
+.env*
+*.local
