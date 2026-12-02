@@ -14,6 +14,9 @@
    or outage fails the suite until it is given a place here.
    ========================================================================== */
 
+import { LOCALE } from '../i18n/locale';
+import { localizeLearningPath } from '../i18n/content';
+
 export type StepKind = 'example' | 'challenge' | 'incident';
 
 export interface PathStep {
@@ -39,7 +42,8 @@ const ex = (id: string, learn: string): PathStep => ({ kind: 'example', id, lear
 const ch = (id: string, learn: string): PathStep => ({ kind: 'challenge', id, learn });
 const inc = (id: string, learn: string): PathStep => ({ kind: 'incident', id, learn });
 
-export const LEARNING_PATH: readonly PathTrack[] = [
+/** The English source. `LEARNING_PATH` below is this in the page's locale. */
+export const LEARNING_PATH_EN: readonly PathTrack[] = [
   {
     id: 'bottlenecks',
     title: 'First bottlenecks',
@@ -188,3 +192,8 @@ export const LEARNING_PATH: readonly PathTrack[] = [
     ],
   },
 ];
+
+export const LEARNING_PATH: readonly PathTrack[] = localizeLearningPath(
+  LEARNING_PATH_EN,
+  LOCALE,
+);

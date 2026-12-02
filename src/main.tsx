@@ -4,9 +4,14 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import './index.css';
 import App from './App';
+import { LOCALE } from './i18n/locale';
 
 const host = document.getElementById('root');
 if (!host) throw new Error('Root element #root not found');
+
+// The page is served as English; say so when it is not, for screen readers
+// and for the browser's own spellcheck and hyphenation.
+document.documentElement.lang = LOCALE;
 
 /*
  * Analytics and Speed Insights are the /react entry points, not /next: this is

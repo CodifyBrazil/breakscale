@@ -13,6 +13,8 @@ import { VENDORS } from '../content/vendors';
 import './Settings.css';
 import { CloseButton } from './CloseButton';
 import { trapTab } from './trapTab';
+import { LOCALE, LOCALES, setLocale } from '../i18n/locale';
+import { t } from '../i18n/t';
 
 /* ==========================================================================
    Settings.
@@ -239,6 +241,43 @@ export function Settings({
                 {prefs.theme === 'system'
                   ? `Following your device, which is currently ${resolveSystemTheme()}.`
                   : 'Kept across visits, whatever your device is set to.'}
+              </p>
+            </div>
+
+            {/*
+              The language the explanations are written in. Changing it
+              reloads the page: the glossary and the learning path are read
+              once at load (src/i18n/locale.ts says why). Each option is named
+              in its own language, so it can be found by someone who cannot
+              read the current one.
+            */}
+            <div
+              className="st-choices"
+              role="radiogroup"
+              aria-labelledby="st-lang-label"
+            >
+              <span id="st-lang-label" className="st-row-label">
+                {t('Language')}
+              </span>
+              <div className="st-segmented">
+                {LOCALES.map((l) => (
+                  <button
+                    key={l.value}
+                    type="button"
+                    role="radio"
+                    lang={l.value}
+                    aria-checked={LOCALE === l.value}
+                    className={`st-seg${LOCALE === l.value ? ' is-active' : ''}`}
+                    onClick={() => setLocale(l.value)}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+              <p className="st-hint">
+                {t(
+                  'Translates the explanations. Technical terms stay as they are on screen. Changing it reloads the page.',
+                )}
               </p>
             </div>
           </section>

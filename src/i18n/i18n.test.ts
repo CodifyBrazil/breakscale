@@ -1,0 +1,241 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GLOSSARY_EN } from '../content/glossary';
+import { LEARNING_PATH_EN } from '../content/learningPath';
+import { EXAMPLE_TASKS_EN } from '../content/exampleTasks';
+import { detectLocale, parseLocale, LOCALE } from './locale';
+import { translate } from './t';
+import { localizeGlossary } from './glossary';
+import { localizeExampleTasks, localizeLearningPath } from './content';
+import { GLOSSARY_PT_BR } from './pt-BR/glossary';
+import { LEARNING_PATH_PT_BR } from './pt-BR/learningPath';
+import { EXAMPLE_TASKS_PT_BR } from './pt-BR/exampleTasks';
+import { UI_PT_BR } from './pt-BR/ui';
+
+/* ==========================================================================
+   The pt-BR translation.
+
+   The English suites keep checking the English content, since every test
+   runs in English (jsdom says en-US). These hold the translation to the same
+   rules, and to the English it overlays: every entry covered, no entry left
+   over, and no number in a task that the English, and so the engine, does
+   not say.
+   ========================================================================== */
+
+describe('locale', () => {
+  it('reads language tags', () => {
+    expect(parseLocale('pt-BR')).toBe('pt-BR');
+    expect(parseLocale('pt')).toBe('pt-BR');
+    expect(parseLocale('pt_PT')).toBe('pt-BR');
+    expect(parseLocale('en-GB')).toBe('en');
+    expect(parseLocale('fr')).toBeNull();
+    expect(parseLocale('')).toBeNull();
+  });
+
+  it('prefers the URL, then the stored choice, then the browser', () => {
+    expect(detectLocale('?lang=pt', 'en', ['en-US'])).toBe('pt-BR');
+    expect(detectLocale('', 'pt-BR', ['en-US'])).toBe('pt-BR');
+    expect(detectLocale('', null, ['fr-FR', 'pt-BR'])).toBe('pt-BR');
+    expect(detectLocale('?lang=xx', 'junk', ['de'])).toBe('en');
+  });
+
+  it('runs the tests in English', () => {
+    expect(LOCALE).toBe('en');
+  });
+});
+
+describe('translate', () => {
+  it('fills placeholders, wherever the translation puts them', () => {
+    expect(translate('pt-BR', '{label} filled up', { label: 'Database' })).toBe(
+      'Database encheu',
+    );
+    expect(translate('en', '{label} filled up', { label: 'Database' })).toBe(
+      'Database filled up',
+    );
+  });
+
+  it('falls back to the English text', () => {
+    expect(translate('pt-BR', 'Something nobody translated')).toBe(
+      'Something nobody translated',
+    );
+  });
+
+  it('keeps every placeholder of the English key', () => {
+    const names = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const [en, pt] of Object.entries(UI_PT_BR)) {
+      expect(names(pt), en).toEqual(names(en));
+    }
+  });
+});
+
+describe('pt-BR glossary', () => {
+  const pt = localizeGlossary(GLOSSARY_EN, 'pt-BR');
+
+  it('translates every entry, and nothing that is not one', () => {
+    const ids = new Set(GLOSSARY_EN.map((e) => e.id));
+    expect(GLOSSARY_EN.filter((e) => !GLOSSARY_PT_BR[e.id]).map((e) => e.id)).toEqual(
+      [],
+    );
+    expect(Object.keys(GLOSSARY_PT_BR).filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it('translates every beginner card', () => {
+    const missing = GLOSSARY_EN.filter((e) => e.intro && !GLOSSARY_PT_BR[e.id]?.intro);
+    expect(missing.map((e) => e.id)).toEqual([]);
+  });
+
+  it('keeps the terms, aliases and links as they are on screen', () => {
+    pt.forEach((entry, i) => {
+      const en = GLOSSARY_EN[i];
+      expect(entry.id).toBe(en.id);
+      expect(entry.term).toBe(en.term);
+      expect(entry.aliases).toEqual(en.aliases);
+      expect(entry.see).toEqual(en.see);
+      expect(entry.category).toBe(en.category);
+    });
+  });
+
+  it('keeps the house style', () => {
+    for (const e of pt) {
+      expect(e.short.length, `${e.id} short`).toBeLessThanOrEqual(60);
+      expect(e.short.endsWith('.'), `${e.id} short ends with a period`).toBe(false);
+      expect(e.why.length, `${e.id} why`).toBeGreaterThan(40);
+      expect(e.short + e.why, `${e.id} em dash`).not.toContain('—');
+    }
+  });
+});
+
+describe('pt-BR learning path', () => {
+  const pt = localizeLearningPath(LEARNING_PATH_EN, 'pt-BR');
+
+  it('translates every track and step, and nothing else', () => {
+    const tracks = LEARNING_PATH_EN.map((t) => t.id);
+    const steps = LEARNING_PATH_EN.flatMap((t) =>
+      t.steps.map((s) => `${s.kind}:${s.id}`),
+    );
+    expect(Object.keys(LEARNING_PATH_PT_BR.tracks).sort()).toEqual([...tracks].sort());
+    expect(Object.keys(LEARNING_PATH_PT_BR.steps).sort()).toEqual([...steps].sort());
+  });
+
+  it('keeps the order and ids, and says each step in one sentence', () => {
+    pt.forEach((track, i) => {
+      expect(track.id).toBe(LEARNING_PATH_EN[i].id);
+      track.steps.forEach((s, j) => {
+        expect(s.id).toBe(LEARNING_PATH_EN[i].steps[j].id);
+        expect(s.learn.split('. ').length, s.id).toBe(1);
+        expect(s.learn, s.id).not.toContain('—');
+      });
+    });
+  });
+});
+
+describe('pt-BR example tasks', () => {
+  const pt = localizeExampleTasks(EXAMPLE_TASKS_EN, 'pt-BR');
+
+  it('translates every task, step for step', () => {
+    for (const task of EXAMPLE_TASKS_EN) {
+      const o = EXAMPLE_TASKS_PT_BR[task.presetId];
+      expect(o, task.presetId).toBeDefined();
+      expect(o.steps.length, task.presetId).toBe(task.steps.length);
+    }
+    const ids = new Set(EXAMPLE_TASKS_EN.map((t) => t.presetId));
+    expect(Object.keys(EXAMPLE_TASKS_PT_BR).filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it('changes only the words, never what a step checks', () => {
+    pt.forEach((task, i) => {
+      const en = EXAMPLE_TASKS_EN[i];
+      task.steps.forEach((step, j) => {
+        const { text: _pt, ...rest } = step;
+        const { text: _en, ...enRest } = en.steps[j];
+        expect(rest).toEqual(enRest);
+      });
+    });
+  });
+
+  /** "2,200" and "2.200" are both 2200; "85%" is 85. */
+  const numbers = (s: string, thousands: ',' | '.') =>
+    [...s.matchAll(/\d[\d,.]*/g)]
+      .map((m) => m[0].replace(/[.,]$/, '').split(thousands).join(''))
+      .sort();
+
+  it('says the same numbers the English says', () => {
+    pt.forEach((task, i) => {
+      const en = EXAMPLE_TASKS_EN[i];
+      const pairs: [string, string][] = [
+        [en.goal, task.goal],
+        [en.learned, task.learned],
+        ...en.steps.map((s, j): [string, string] => [s.text, task.steps[j].text]),
+      ];
+      for (const [e, p] of pairs) {
+        expect(numbers(p, '.'), `${task.presetId}: ${p}`).toEqual(numbers(e, ','));
+      }
+    });
+  });
+
+  it('names the inspector field a step rings, where the English does', () => {
+    pt.forEach((task, i) => {
+      task.steps.forEach((step, j) => {
+        const en = EXAMPLE_TASKS_EN[i].steps[j];
+        if (step.field && en.text.includes(step.field))
+          expect(step.text, task.presetId).toContain(step.field);
+      });
+    });
+  });
+});
+
+describe('pt-BR interface strings', () => {
+  /* The files whose copy goes through t(). A literal key in any of them has
+     to be in the dictionary, and every dictionary key has to be used, so the
+     two cannot drift apart silently. */
+  const ROOT = fileURLToPath(new URL('..', import.meta.url));
+  const FILES = [
+    'learn/Tour.tsx',
+    'learn/TaskCard.tsx',
+    'learn/LearningPath.tsx',
+    'learn/PassStrip.tsx',
+    'components/Glossary.tsx',
+    'components/PaletteCard.tsx',
+    'components/Tooltip.tsx',
+    'components/Settings.tsx',
+  ];
+  const source = FILES.map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
+  const literal = [...source.matchAll(/\btn?\(\s*'((?:[^'\\]|\\.)*)'/g)].map(
+    (m) => m[1],
+  );
+
+  /* Keys built at run time: the step verbs and the glossary sections. */
+  const VERBS = ['Start', 'Continue', 'Again', 'Open'];
+  const built = [
+    ...VERBS,
+    ...VERBS.map((v) => `${v} {name}`),
+    'Start step {n}, {name}',
+    'Continue step {n}, {name}',
+    'Example',
+    'Challenge',
+    'Real outage',
+    'Latency',
+    'Throughput',
+    'Failures',
+    'Capacity',
+    'Components',
+    'Units',
+    '{shown} of {total} term',
+    '{shown} of {total} terms',
+  ];
+
+  it('translates every string the components ask for', () => {
+    expect(literal.filter((k) => !(k in UI_PT_BR))).toEqual([]);
+  });
+
+  it('has no translation nobody asks for', () => {
+    const used = new Set([...literal, ...built]);
+    expect(Object.keys(UI_PT_BR).filter((k) => !used.has(k))).toEqual([]);
+  });
+
+  it('uses no em dashes', () => {
+    expect(Object.values(UI_PT_BR).filter((v) => v.includes('—'))).toEqual([]);
+  });
+});

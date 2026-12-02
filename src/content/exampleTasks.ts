@@ -6,6 +6,8 @@ import type {
   Probe,
   TaskStep,
 } from '../learn/exampleTask';
+import { LOCALE } from '../i18n/locale';
+import { localizeExampleTasks } from '../i18n/content';
 
 /* ==========================================================================
    The task for each example on the learning path.
@@ -94,7 +96,8 @@ function fmt(n: number): string {
   return n.toLocaleString('en-US');
 }
 
-export const EXAMPLE_TASKS: readonly ExampleTask[] = [
+/** The English source. `EXAMPLE_TASKS` below is this in the page's locale. */
+export const EXAMPLE_TASKS_EN: readonly ExampleTask[] = [
   {
     presetId: 'single-server',
     goal: 'Find the part that fills up first, then give it room.',
@@ -858,6 +861,11 @@ export const EXAMPLE_TASKS: readonly ExampleTask[] = [
       'With the ledger down, Payment Service finished no payments at all, while Reporting API kept answering about 100 to 140 a second from the replicas.',
   },
 ];
+
+export const EXAMPLE_TASKS: readonly ExampleTask[] = localizeExampleTasks(
+  EXAMPLE_TASKS_EN,
+  LOCALE,
+);
 
 const BY_ID: ReadonlyMap<string, ExampleTask> = new Map(
   EXAMPLE_TASKS.map((t) => [t.presetId, t]),

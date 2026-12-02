@@ -13,6 +13,7 @@ import {
 } from './tourSteps';
 import type { TourState } from './useTour';
 import { scrollWithin } from './scrollWithin';
+import { t, tn } from '../i18n/t';
 import './Tour.css';
 
 interface TourProps {
@@ -95,7 +96,13 @@ export function Tour({
       card.focus({ preventScroll: true });
       setSaid('');
     } else if (!firstStep.current) {
-      setSaid(`Tour step ${step} of ${STEP_COUNT}: ${titleRef.current}`);
+      setSaid(
+        t('Tour step {step} of {count}: {title}', {
+          step,
+          count: STEP_COUNT,
+          title: titleRef.current,
+        }),
+      );
     }
     firstStep.current = false;
   }, [step]);
@@ -123,7 +130,7 @@ export function Tour({
 
   const label =
     subject !== null
-      ? (topology.nodes.find((n) => n.id === subject)?.label ?? 'It')
+      ? (topology.nodes.find((n) => n.id === subject)?.label ?? t('It'))
       : null;
   const figures =
     subject !== null && snapshot ? tourFigures(topology, snapshot, subject) : [];
@@ -138,11 +145,13 @@ export function Tour({
 
   switch (stage.kind) {
     case 'load':
-      title = 'Break it on purpose';
+      title = t('Break it on purpose');
       body = (
         <p>
-          This slider sets how many requests your users send each second. Drag it up to
-          about {TOUR_RPS} and watch what happens.
+          {t(
+            'This slider sets how many requests your users send each second. Drag it up to about {rps} and watch what happens.',
+            { rps: TOUR_RPS },
+          )}
         </p>
       );
       actions =
@@ -152,7 +161,7 @@ export function Tour({
             className="btn btn-sm btn-primary"
             onClick={() => onSetLoad(TOUR_RPS)}
           >
-            Set it to {TOUR_RPS}
+            {t('Set it to {rps}', { rps: TOUR_RPS })}
           </button>
         ) : null;
       break;
@@ -160,15 +169,16 @@ export function Tour({
       // Refused work never waits, so "every request" is only true without it.
       const refusing =
         (snapshot ? readingOf(topology, snapshot, stage.nodeId)?.r.refused : 0) ?? 0;
-      title = `${label ?? 'It'} filled up`;
+      title = t('{label} filled up', { label: label ?? t('It') });
       body =
         refusing >= MIN_RATE ? (
           <p>
-            Requests now wait in line for a free slot. Once the line is full, the rest
-            are turned away.
+            {t(
+              'Requests now wait in line for a free slot. Once the line is full, the rest are turned away.',
+            )}
           </p>
         ) : (
-          <p>Every request now waits its turn in line for a free slot.</p>
+          <p>{t('Every request now waits its turn in line for a free slot.')}</p>
         );
       shown = pick('slots', 'waiting', 'refused', 'p99', 'failing');
       actions = (
@@ -177,7 +187,7 @@ export function Tour({
           className="btn btn-sm btn-primary"
           onClick={() => onSelect(stage.nodeId)}
         >
-          Show me the fix
+          {t('Show me the fix')}
         </button>
       );
       break;
@@ -186,24 +196,32 @@ export function Tour({
       const now = totalSlots(topology, stage.nodeId);
       const cfg = topology.nodes.find((n) => n.id === stage.nodeId)?.config;
       const at = snapshot ? readingOf(topology, snapshot, stage.nodeId) : null;
-      title = 'Give it more room';
+      title = t('Give it more room');
       if (!fieldShown) {
-        body = <p>Select {label} to see its settings.</p>;
+        body = (
+          <p>{t('Select {label} to see its settings.', { label: label ?? '' })}</p>
+        );
         actions = (
           <button
             type="button"
             className="btn btn-sm btn-primary"
             onClick={() => onSelect(stage.nodeId)}
           >
-            Select {label}
+            {t('Select {label}', { label: label ?? '' })}
           </button>
         );
       } else if (now <= stage.slots) {
         body = (
           <p>
-            Each slot is one request {label} can work on at once. Raise {SLOTS_LABEL}{' '}
-            from <span className="num">{cfg?.capacity ?? 0}</span> to{' '}
-            <span className="num">{(cfg?.capacity ?? 0) * 2}</span>.
+            {tn(
+              'Each slot is one request {label} can work on at once. Raise {field} from {from} to {to}.',
+              {
+                label,
+                field: SLOTS_LABEL,
+                from: <span className="num">{cfg?.capacity ?? 0}</span>,
+                to: <span className="num">{(cfg?.capacity ?? 0) * 2}</span>,
+              },
+            )}
           </p>
         );
         shown = pick('slots', 'waiting', 'p99', 'failing');
@@ -213,30 +231,38 @@ export function Tour({
         body =
           since < SETTLE_MS ? (
             <p>
-              {label} has <span className="num">{now}</span> slots now. Give the line a
-              few seconds to clear.
+              {tn(
+                '{label} has {now} slots now. Give the line a few seconds to clear.',
+                {
+                  label,
+                  now: <span className="num">{now}</span>,
+                },
+              )}
             </p>
           ) : (
             <p>
-              {label} has <span className="num">{now}</span> slots now, but it is still
-              full at this load. Try more.
+              {tn(
+                '{label} has {now} slots now, but it is still full at this load. Try more.',
+                { label, now: <span className="num">{now}</span> },
+              )}
             </p>
           );
         shown = pick('slots', 'waiting', 'p99', 'failing');
         actions = null;
       } else {
-        body = <p>That did it. Watch p99 come back down as the line clears.</p>;
+        body = <p>{t('That did it. Watch p99 come back down as the line clears.')}</p>;
         shown = pick('slots', 'waiting', 'p99', 'failing');
         actions = null;
       }
       break;
     }
     case 'fixed': {
-      title = 'Fixed';
+      title = t('Fixed');
       body = (
         <p>
-          That is the whole loop: add load, find what breaks, fix it. The learning path
-          has what to try next.
+          {t(
+            'That is the whole loop: add load, find what breaks, fix it. The learning path has what to try next.',
+          )}
         </p>
       );
       shown = pick('slots', 'waiting', 'p99', 'failing');
@@ -250,10 +276,10 @@ export function Tour({
               onOpenPath();
             }}
           >
-            Open the learning path
+            {t('Open the learning path')}
           </button>
           <button type="button" className="btn btn-sm" onClick={finish}>
-            Done
+            {t('Done')}
           </button>
         </>
       );
@@ -286,7 +312,7 @@ export function Tour({
         <header className="card-float-head">
           <p className="tour-progress">
             <span className="sr-only">
-              Step {step} of {STEP_COUNT}
+              {t('Step {step} of {count}', { step, count: STEP_COUNT })}
             </span>
             <span className="tour-dots" aria-hidden="true">
               {Array.from({ length: STEP_COUNT }, (_, i) => (
@@ -305,10 +331,10 @@ export function Tour({
             <button
               type="button"
               className="btn btn-sm btn-ghost"
-              title="Skip the tour (Esc)"
+              title={t('Skip the tour (Esc)')}
               onClick={finish}
             >
-              Skip tour
+              {t('Skip tour')}
             </button>
           )}
         </header>
@@ -321,7 +347,10 @@ export function Tour({
         <div id="tour-body" className="tour-body">
           {body}
           {shown.length > 0 ? (
-            <ul className="tour-figs" aria-label={`${label ?? 'It'} right now`}>
+            <ul
+              className="tour-figs"
+              aria-label={t('{label} right now', { label: label ?? t('It') })}
+            >
               {shown.map((f) => (
                 <li
                   key={f.id}

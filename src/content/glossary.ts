@@ -17,6 +17,9 @@
  *     "the 99th percentile of the latency distribution".
  */
 
+import { LOCALE } from '../i18n/locale.ts';
+import { localizeGlossary } from '../i18n/glossary.ts';
+
 export type GlossaryCategory =
   'latency' | 'throughput' | 'failure' | 'capacity' | 'component' | 'unit';
 
@@ -51,7 +54,8 @@ export interface KindIntro {
   useWhen: string;
 }
 
-export const GLOSSARY: GlossaryEntry[] = [
+/** The English source. `GLOSSARY` below is this in the page's locale. */
+export const GLOSSARY_EN: GlossaryEntry[] = [
   /* ---- units ---------------------------------------------------------- */
   {
     id: 'rps',
@@ -1346,6 +1350,8 @@ export const GLOSSARY: GlossaryEntry[] = [
     see: ['region', 'crashed'],
   },
 ];
+
+export const GLOSSARY: GlossaryEntry[] = localizeGlossary(GLOSSARY_EN, LOCALE);
 
 /** Fast lookup by id. */
 export const GLOSSARY_BY_ID: ReadonlyMap<string, GlossaryEntry> = new Map(

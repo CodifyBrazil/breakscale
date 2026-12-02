@@ -18,6 +18,7 @@ import type { NodeKind } from '../sim/types';
 import { GLOSSARY_BY_ID } from '../content/glossary';
 import { KIND_NAME, KIND_TERM } from './nodeVisuals';
 import { openGlossaryEntry } from './Tooltip';
+import { t } from '../i18n/t';
 
 /* ------------------------------------------------------------------ *
  * The palette's "what is this?" card.
@@ -388,11 +389,11 @@ export function usePaletteCard(
             <div id={descId}>
               <p className="pal-card-what">{intro.what}</p>
               <p className="pal-card-line">
-                <span className="pal-card-k">Example: </span>
+                <span className="pal-card-k">{t('Example: ')}</span>
                 {intro.example}
               </p>
               <p className="pal-card-line">
-                <span className="pal-card-k">When to use it: </span>
+                <span className="pal-card-k">{t('When to use it: ')}</span>
                 {intro.useWhen}
               </p>
             </div>
@@ -401,7 +402,7 @@ export function usePaletteCard(
                 ref={learnRef}
                 type="button"
                 className="tip-see-link"
-                aria-label={`Learn more about ${name}`}
+                aria-label={t('Learn more about {name}', { name })}
                 onClick={() => {
                   const id = KIND_TERM[open.kind];
                   // Focus goes back to the row first, so closing the
@@ -410,7 +411,7 @@ export function usePaletteCard(
                   openGlossaryEntry(id);
                 }}
               >
-                Learn more
+                {t('Learn more')}
               </button>
             </p>
           </div>,

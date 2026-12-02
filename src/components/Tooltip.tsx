@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom';
 import { GLOSSARY_BY_ID, type GlossaryEntry } from '../content/glossary';
 import { usePreference } from '../content/preferences';
 import './Tooltip.css';
+import { t } from '../i18n/t';
 
 /* ==========================================================================
    Explanation tooltips.
@@ -727,7 +728,7 @@ export function TooltipLayer() {
 
               {see.length > 0 && navigateHandler ? (
                 <p className="tip-see">
-                  <span className="tip-see-label">See also</span>
+                  <span className="tip-see-label">{t('See also')}</span>
                   {see.map((other) => (
                     <button
                       key={other.id}

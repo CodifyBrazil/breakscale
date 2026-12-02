@@ -11,6 +11,7 @@ import '../components/Examples.css';
 import './LearningPath.css';
 import { CloseButton } from '../components/CloseButton';
 import { trapTab } from '../components/trapTab';
+import { t, tn } from '../i18n/t';
 
 /* ==========================================================================
    The learning path dialog.
@@ -74,11 +75,11 @@ type Verb = 'Start' | 'Continue' | 'Again' | 'Open';
 function labelOf(verb: Verb, n: number | undefined, name: string): string {
   switch (verb) {
     case 'Again':
-      return `Do step ${n} again, ${name}`;
+      return t('Do step {n} again, {name}', { n: n ?? '', name });
     case 'Open':
-      return `Open step ${n}, ${name}, passed`;
+      return t('Open step {n}, {name}, passed', { n: n ?? '', name });
     default:
-      return `${verb} step ${n}, ${name}`;
+      return t(`${verb} step {n}, {name}`, { n: n ?? '', name });
   }
 }
 
@@ -179,11 +180,15 @@ export function LearningPath({
   const ruleOf = (step: PathStep): string => {
     switch (step.kind) {
       case 'challenge':
-        return 'It counts as done once you pass it.';
+        return t('It counts as done once you pass it.');
       case 'incident':
-        return 'Watch it happen, then fix it. It counts as done once your fix passes.';
+        return t(
+          'Watch it happen, then fix it. It counts as done once your fix passes.',
+        );
       case 'example':
-        return 'A short task opens with it. It counts as done once you finish the task.';
+        return t(
+          'A short task opens with it. It counts as done once you finish the task.',
+        );
     }
   };
 
@@ -216,17 +221,20 @@ export function LearningPath({
         <div className="ex-head">
           <div>
             <h2 id="lp-title" className="ex-title">
-              Learning path
+              {t('Learning path')}
             </h2>
             <p className="ex-sub">
-              Every example, challenge and real outage, in an order that builds up.
+              {t(
+                'Every example, challenge and real outage, in an order that builds up.',
+              )}
             </p>
             <p className="lp-progress">
-              {done} of {total} done
+              {t('{done} of {total} done', { done, total })}
             </p>
             <p className="lp-rules">
-              An example is done when you finish its task. A challenge or an outage is
-              done when your design passes.
+              {t(
+                'An example is done when you finish its task. A challenge or an outage is done when your design passes.',
+              )}
             </p>
           </div>
           <CloseButton onClick={onClose} />
@@ -235,10 +243,10 @@ export function LearningPath({
         <div className="lp-body">
           {next ? (
             <div className="lp-next">
-              <p className="label lp-next-label">Up next</p>
+              <p className="label lp-next-label">{t('Up next')}</p>
               <p className="lp-next-name">
                 {nameOf(next)}
-                <span className="lp-kind">{KIND_TEXT[next.kind]}</span>
+                <span className="lp-kind">{t(KIND_TEXT[next.kind])}</span>
               </p>
               <p className="lp-next-learn">{next.learn}</p>
               <p className="lp-next-rule">{ruleOf(next)}</p>
@@ -249,17 +257,20 @@ export function LearningPath({
                   className="btn btn-primary lp-next-open"
                   onClick={() => openStep(next)}
                 >
-                  {verbOf(next)} {nameOf(next)}
+                  {tn(`${verbOf(next)} {name}`, { name: nameOf(next) })}
                 </button>
                 {isOpenNow(next) ? (
-                  <span className="lp-next-where">It is open behind this dialog.</span>
+                  <span className="lp-next-where">
+                    {t('It is open behind this dialog.')}
+                  </span>
                 ) : null}
               </div>
             </div>
           ) : (
             <p className="lp-next lp-all-done">
-              You have done every step. Try a challenge again without hints, or build a
-              design of your own and break it.
+              {t(
+                'You have done every step. Try a challenge again without hints, or build a design of your own and break it.',
+              )}
             </p>
           )}
 
@@ -278,7 +289,10 @@ export function LearningPath({
                     {track.title}
                   </h3>
                   <span className="lp-num lp-track-count">
-                    {trackDone} of {track.steps.length} done
+                    {t('{done} of {total} done', {
+                      done: trackDone,
+                      total: track.steps.length,
+                    })}
                   </span>
                 </div>
                 <p className="lp-track-about">{track.about}</p>
@@ -292,11 +306,11 @@ export function LearningPath({
                        saying it is done, since that is what Continue acts on;
                        the check mark still says done. */
                     const badgeText = now
-                      ? 'Current'
+                      ? t('Current')
                       : status === 'done'
-                        ? 'Done'
+                        ? t('Done')
                         : status === 'started'
-                          ? 'In progress'
+                          ? t('In progress')
                           : null;
                     return (
                       <li
@@ -312,7 +326,7 @@ export function LearningPath({
                         <span className="lp-step-text">
                           <span className="lp-step-name">
                             <span className="lp-step-title">{nameOf(step)}</span>
-                            <span className="lp-kind">{KIND_TEXT[step.kind]}</span>
+                            <span className="lp-kind">{t(KIND_TEXT[step.kind])}</span>
                             {badgeText ? (
                               <span
                                 className="lp-badge"
@@ -330,7 +344,7 @@ export function LearningPath({
                           aria-label={labelOf(verb, n, nameOf(step))}
                           onClick={() => openStep(step)}
                         >
-                          {verb}
+                          {t(verb)}
                         </button>
                       </li>
                     );

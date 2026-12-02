@@ -4,6 +4,7 @@ import type { SimSnapshot, Topology } from '../sim/types';
 import { toneClass } from '../components/format';
 import { figViews, probeValue, type TaskAction, type TaskStep } from './exampleTask';
 import type { TaskView } from './useExampleTask';
+import { formatInt, t, tn } from '../i18n/t';
 import './TaskCard.css';
 
 /* ==========================================================================
@@ -57,11 +58,11 @@ function actionOf(
     const now = snapshot ? probeValue({ of: 'load' }, topology, snapshot) : null;
     return now === a.rps
       ? null
-      : { ...a, label: `Set it to ${a.rps.toLocaleString('en-US')}` };
+      : { ...a, label: t('Set it to {rps}', { rps: formatInt(a.rps) }) };
   }
   if (selectedId === a.node) return null;
   const label = topology.nodes.find((n) => n.id === a.node)?.label;
-  return label ? { ...a, label: `Select ${label}` } : null;
+  return label ? { ...a, label: t('Select {label}', { label }) } : null;
 }
 
 /** The inspector row whose label reads `label`, or null while it is not shown. */
@@ -101,10 +102,10 @@ export function TaskCard({
   const at = live ? Math.min(live.progress.step, total) : 0;
   const done = live?.done ?? false;
   const countText = done
-    ? 'done'
+    ? t('done')
     : view.kind === 'stale'
-      ? 'not checking'
-      : `${at + 1} of ${total}`;
+      ? t('not checking')
+      : t('{at} of {total}', { at: at + 1, total });
 
   /* The field the step asks to change, ringed once its part is selected,
      as the tour rings its own. Rerun on every render, since the inspector
@@ -166,14 +167,16 @@ export function TaskCard({
           ref={chipRef}
           type="button"
           className="btn btn-sm task-chip"
-          aria-label={`Show your task, ${countText}`}
+          aria-label={t('Show your task, {count}', { count: countText })}
           onClick={(e) => {
             refocusRef.current = e.detail === 0;
             onHide(false);
           }}
         >
           <span>
-            Your task, <span className="task-chip-count">{countText}</span>
+            {tn('Your task, {count}', {
+              count: <span className="task-chip-count">{countText}</span>,
+            })}
           </span>
         </button>
       </div>
@@ -198,7 +201,9 @@ export function TaskCard({
       >
         <header className="card-float-head">
           <p className="task-count" aria-live="polite">
-            Your task, <span className="task-count-n">{countText}</span>
+            {tn('Your task, {count}', {
+              count: <span className="task-count-n">{countText}</span>,
+            })}
           </p>
           <button
             type="button"
@@ -209,14 +214,14 @@ export function TaskCard({
               onHide(true);
             }}
           >
-            Hide
+            {t('Hide')}
           </button>
         </header>
 
         {done ? (
           <>
             <h2 id="task-title" className="card-float-title">
-              What you learned
+              {t('What you learned')}
             </h2>
             <p className="task-learned">{task.learned}</p>
             <div className="card-float-actions">
@@ -226,7 +231,7 @@ export function TaskCard({
                   className="btn btn-sm btn-primary"
                   onClick={next.open}
                 >
-                  Next: {next.name}
+                  {t('Next: {name}', { name: next.name })}
                 </button>
               ) : (
                 <button
@@ -234,7 +239,7 @@ export function TaskCard({
                   className="btn btn-sm btn-primary"
                   onClick={onOpenPath}
                 >
-                  Open the learning path
+                  {t('Open the learning path')}
                 </button>
               )}
             </div>
@@ -247,8 +252,9 @@ export function TaskCard({
             {view.kind === 'stale' ? (
               <>
                 <p className="task-note">
-                  You changed the diagram, so this task has stopped checking. Load the
-                  example again to start it over.
+                  {t(
+                    'You changed the diagram, so this task has stopped checking. Load the example again to start it over.',
+                  )}
                 </p>
                 <div className="card-float-actions">
                   <button
@@ -256,7 +262,7 @@ export function TaskCard({
                     className="btn btn-sm btn-primary"
                     onClick={onReload}
                   >
-                    Reload {exampleName}
+                    {t('Reload {name}', { name: exampleName })}
                   </button>
                 </div>
               </>
@@ -285,14 +291,14 @@ export function TaskCard({
                         <span className="task-step-text">
                           {step.text}
                           {state === 'done' ? (
-                            <span className="sr-only"> Done.</span>
+                            <span className="sr-only"> {t('Done.')}</span>
                           ) : null}
                           {state === 'skipped' ? (
-                            <span className="task-skipped"> Skipped</span>
+                            <span className="task-skipped"> {t('Skipped')}</span>
                           ) : null}
                         </span>
                         {state === 'now' && figs.length > 0 ? (
-                          <ul className="task-figs" aria-label="Right now">
+                          <ul className="task-figs" aria-label={t('Right now')}>
                             {figs.map((f) => (
                               <li
                                 key={f.label}
@@ -314,9 +320,12 @@ export function TaskCard({
                         ) : null}
                         {state === 'now' && held > 0 ? (
                           <span className="task-hold">
-                            Holding:{' '}
-                            <span className="num">{Math.floor(held / 1000)}</span> of{' '}
-                            <span className="num">{holdMs / 1000}</span> seconds
+                            {tn('Holding: {held} of {total} seconds', {
+                              held: (
+                                <span className="num">{Math.floor(held / 1000)}</span>
+                              ),
+                              total: <span className="num">{holdMs / 1000}</span>,
+                            })}
                           </span>
                         ) : null}
                         {state === 'now' && action ? (
