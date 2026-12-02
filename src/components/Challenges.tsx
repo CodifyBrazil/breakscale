@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { t } from '../i18n/t';
 import { createPortal } from 'react-dom';
 import type { Challenge } from '../sim/challenge';
 import type { ChallengeBadge } from '../challengeWorkspace';
@@ -96,10 +97,12 @@ export function Challenges({
         <div className="ex-head">
           <div>
             <h2 id="chal-title" className="ex-title">
-              Challenges
+              {t('Challenges')}
             </h2>
             <p className="ex-sub">
-              A system that does not meet its requirement. Work out why, and fix it.
+              {t(
+                'A system that does not meet its requirement. Work out why, and fix it.',
+              )}
             </p>
           </div>
           <CloseButton onClick={onClose} />
@@ -114,7 +117,7 @@ export function Challenges({
             >
               {groups.length > 1 ? (
                 <h3 id={`chal-tier-${tier}`} className="label chal-tier-title">
-                  Level {tier}
+                  {t('Level {tier}', { tier })}
                 </h3>
               ) : null}
               <ul className="ex-grid">
@@ -134,7 +137,7 @@ export function Challenges({
                         <span className="ex-item-desc">{c.brief}</span>
                         {badge ? (
                           <span className={`ex-item-active chal-badge is-${badge}`}>
-                            {BADGE_TEXT[badge]}
+                            {t(BADGE_TEXT[badge])}
                           </span>
                         ) : null}
                       </button>

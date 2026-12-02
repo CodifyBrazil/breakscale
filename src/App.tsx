@@ -30,7 +30,8 @@ import { SpeedMeter, advanceAtSpeed, shortfall, stepSpeed, type Speed } from './
 import type { PinnedRun } from './components/pinnedRun';
 import { Engine } from './sim/engine';
 import { PRESETS, makeNode } from './sim/presets';
-import { CHALLENGES, challengeById } from './sim/challenges';
+import { CHALLENGES, challengeById } from './i18n/challenges';
+import { t as tr } from './i18n/t';
 import { captionAt, INCIDENT_BRIEFS, INCIDENTS, incidentById } from './sim/incidents';
 import { evaluate, lockedFieldsFor } from './sim/challenge';
 import type { Challenge } from './sim/challenge';
@@ -5524,9 +5525,9 @@ export default function App() {
                 }
                 nextLabel={
                   briefAfter
-                    ? `Next: ${stepName(briefAfter)}`
+                    ? tr('Next: {name}', { name: stepName(briefAfter) })
                     : next
-                      ? `Next challenge: ${next.name}`
+                      ? tr('Next challenge: {name}', { name: next.name })
                       : undefined
                 }
                 onLeave={handleLeaveChallenge}

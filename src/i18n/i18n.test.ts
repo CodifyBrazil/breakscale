@@ -13,6 +13,9 @@ import { GLOSSARY_PT_BR } from './pt-BR/glossary';
 import { LEARNING_PATH_PT_BR } from './pt-BR/learningPath';
 import { EXAMPLE_TASKS_PT_BR } from './pt-BR/exampleTasks';
 import { UI_PT_BR } from './pt-BR/ui';
+import { CHALLENGES as CHALLENGES_EN } from '../sim/challenges';
+import { localizeChallenges } from './challenges';
+import { CHALLENGES_PT_BR } from './pt-BR/challenges';
 
 /* ==========================================================================
    The pt-BR translation.
@@ -23,6 +26,19 @@ import { UI_PT_BR } from './pt-BR/ui';
    over, and no number in a task that the English, and so the engine, does
    not say.
    ========================================================================== */
+
+/**
+ * The numbers in a sentence, so a translation can be held to the English.
+ * English writes 2,200 and 0.8; Portuguese writes 2.200 and 0,8.
+ */
+const numbersIn = (s: string, thousands: string, decimal: string) =>
+  [...s.matchAll(/\d[\d,.]*/g)]
+    .map((m) =>
+      m[0].replace(/[.,]$/, '').split(thousands).join('').replace(decimal, '.'),
+    )
+    .sort();
+const numbersEn = (s: string) => numbersIn(s, ',', '.');
+const numbersPt = (s: string) => numbersIn(s, '.', ',');
 
 describe('locale', () => {
   it('reads language tags', () => {
@@ -155,12 +171,6 @@ describe('pt-BR example tasks', () => {
     });
   });
 
-  /** "2,200" and "2.200" are both 2200; "85%" is 85. */
-  const numbers = (s: string, thousands: ',' | '.') =>
-    [...s.matchAll(/\d[\d,.]*/g)]
-      .map((m) => m[0].replace(/[.,]$/, '').split(thousands).join(''))
-      .sort();
-
   it('says the same numbers the English says', () => {
     pt.forEach((task, i) => {
       const en = EXAMPLE_TASKS_EN[i];
@@ -170,7 +180,7 @@ describe('pt-BR example tasks', () => {
         ...en.steps.map((s, j): [string, string] => [s.text, task.steps[j].text]),
       ];
       for (const [e, p] of pairs) {
-        expect(numbers(p, '.'), `${task.presetId}: ${p}`).toEqual(numbers(e, ','));
+        expect(numbersPt(p), `${task.presetId}: ${p}`).toEqual(numbersEn(e));
       }
     });
   });
@@ -183,6 +193,52 @@ describe('pt-BR example tasks', () => {
           expect(step.text, task.presetId).toContain(step.field);
       });
     });
+  });
+});
+
+describe('pt-BR challenges', () => {
+  const pt = localizeChallenges(CHALLENGES_EN, 'pt-BR');
+
+  it('translates every challenge, hint for hint', () => {
+    for (const c of CHALLENGES_EN) {
+      const o = CHALLENGES_PT_BR[c.id];
+      expect(o, c.id).toBeDefined();
+      expect(o.hints.length, c.id).toBe(c.hints.length);
+    }
+    const ids = new Set(CHALLENGES_EN.map((c) => c.id));
+    expect(Object.keys(CHALLENGES_PT_BR).filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it('changes only the words, never what the check judges', () => {
+    pt.forEach((c, i) => {
+      const { name: _n, brief: _b, hints: _h, lesson: _l, ...rest } = c;
+      const en = CHALLENGES_EN[i];
+      const { name: _n2, brief: _b2, hints: _h2, lesson: _l2, ...enRest } = en;
+      expect(rest).toEqual(enRest);
+    });
+  });
+
+  it('says the same numbers the English says', () => {
+    pt.forEach((c, i) => {
+      const en = CHALLENGES_EN[i];
+      const pairs: [string, string][] = [
+        [en.name, c.name],
+        [en.brief, c.brief],
+        [en.lesson, c.lesson],
+        ...en.hints.map((h, j): [string, string] => [h, c.hints[j]]),
+      ];
+      for (const [e, p] of pairs) {
+        expect(numbersPt(p), `${c.id}: ${p}`).toEqual(numbersEn(e));
+      }
+    });
+  });
+
+  it('uses no em dashes', () => {
+    for (const c of pt) {
+      expect([c.name, c.brief, c.lesson, ...c.hints].join(' '), c.id).not.toContain(
+        '—',
+      );
+    }
   });
 });
 
@@ -200,38 +256,36 @@ describe('pt-BR interface strings', () => {
     'components/PaletteCard.tsx',
     'components/Tooltip.tsx',
     'components/Settings.tsx',
+    'components/Challenge.tsx',
+    'components/Challenges.tsx',
+    'components/briefTrouble.ts',
+    'App.tsx',
+    'content/glossary.ts',
   ];
   const source = FILES.map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
-  const literal = [...source.matchAll(/\btn?\(\s*'((?:[^'\\]|\\.)*)'/g)].map(
+  /* Keys passed straight to t(), tn() or App's tr(). */
+  const asked = [...source.matchAll(/\b(?:t|tn|tr)\(\s*'((?:[^'\\]|\\.)*)'/g)].map(
     (m) => m[1],
   );
-
-  /* Keys built at run time: the step verbs and the glossary sections. */
+  /* Every quoted string in those files: keys picked by a ternary or read
+     from a table (goal names, failure reasons, badges) are among these. */
+  const quoted = new Set(
+    [...source.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1]),
+  );
+  /* Keys built at run time: the step verbs. */
   const VERBS = ['Start', 'Continue', 'Again', 'Open'];
   const built = [
-    ...VERBS,
     ...VERBS.map((v) => `${v} {name}`),
     'Start step {n}, {name}',
     'Continue step {n}, {name}',
-    'Example',
-    'Challenge',
-    'Real outage',
-    'Latency',
-    'Throughput',
-    'Failures',
-    'Capacity',
-    'Components',
-    'Units',
-    '{shown} of {total} term',
-    '{shown} of {total} terms',
   ];
 
   it('translates every string the components ask for', () => {
-    expect(literal.filter((k) => !(k in UI_PT_BR))).toEqual([]);
+    expect(asked.filter((k) => !(k in UI_PT_BR))).toEqual([]);
   });
 
   it('has no translation nobody asks for', () => {
-    const used = new Set([...literal, ...built]);
+    const used = new Set([...quoted, ...built]);
     expect(Object.keys(UI_PT_BR).filter((k) => !used.has(k))).toEqual([]);
   });
 

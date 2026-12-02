@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { Challenge } from '../sim/challenge';
 import { PRESETS } from '../sim/presets';
-import { challengeById } from '../sim/challenges';
+import { challengeById } from '../i18n/challenges';
 import { incidentById } from '../sim/incidents';
 import type { Topology } from '../sim/types';
 import type { ChallengeBadge } from '../challengeWorkspace';

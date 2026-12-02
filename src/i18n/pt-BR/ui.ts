@@ -125,6 +125,204 @@ export const UI_PT_BR: Readonly<Record<string, string>> = {
   'Learn more about {name}': 'Saiba mais sobre {name}',
   'Learn more': 'Saiba mais',
 
+  /* ---- lista de desafios ---- */
+  Challenges: 'Desafios',
+  'A system that does not meet its requirement. Work out why, and fix it.':
+    'Um sistema que não cumpre o que precisa. Descubra por quê e corrija.',
+  'Level {tier}': 'Nível {tier}',
+  Passed: 'Aprovado',
+
+  /* ---- painel do desafio: metas ---- */
+  'Slowest 1 in 100 requests (p99)': 'A mais lenta de cada 100 requisições (p99)',
+  'Slowest 1 in 20 requests (p95)': 'A mais lenta de cada 20 requisições (p95)',
+  'Requests lost': 'Requisições perdidas',
+  'Saves that never reached the database': 'Salvamentos que nunca chegaram ao banco',
+  'Accepted jobs that failed later': 'Jobs aceitos que falharam depois',
+  'Jobs still waiting in the queue': 'Jobs ainda esperando na fila',
+  'Payments charged more than once': 'Pagamentos cobrados mais de uma vez',
+  'Saved writes that never reached storage':
+    'Escritas salvas que nunca chegaram ao storage',
+  'Reads that missed their own saved write':
+    'Leituras que não viram a própria escrita salva',
+  none: 'zero',
+  '{n} or fewer': '{n} ou menos',
+  '{n} or less': '{n} ou menos',
+  'Goal: {limit}': 'Meta: {limit}',
+  Met: 'Cumprida',
+  'Not met': 'Não cumprida',
+  'Right now {value}': 'Agora {value}',
+  'In the {n} test runs ({from}s to {to}s)':
+    'Nas {n} execuções de teste (de {from}s a {to}s)',
+
+  /* ---- painel do desafio: veredito ---- */
+  'and the goal is {limit}.': 'e a meta é {limit}.',
+  requests: 'requisições',
+  'requests from {name}': 'requisições de {name}',
+  'The slowest 1 in 100 {requests} took {a}, {end}':
+    'A mais lenta de cada 100 {requests} levou {a}, {end}',
+  'The slowest 1 in 20 {requests} took {a}, {end}':
+    'A mais lenta de cada 20 {requests} levou {a}, {end}',
+  '{a} of {requests} were lost, {end}': '{a} das {requests} se perderam, {end}',
+  '{a} save never reached the database, {end}':
+    '{a} salvamento nunca chegou ao banco, {end}',
+  '{a} saves never reached the database, {end}':
+    '{a} salvamentos nunca chegaram ao banco, {end}',
+  '{a} accepted job failed later, {end}': '{a} job aceito falhou depois, {end}',
+  '{a} accepted jobs failed later, {end}': '{a} jobs aceitos falharam depois, {end}',
+  '{a} job was still waiting in the queue at the end, {end}':
+    '{a} job ainda estava esperando na fila no fim, {end}',
+  '{a} jobs were still waiting in the queue at the end, {end}':
+    '{a} jobs ainda estavam esperando na fila no fim, {end}',
+  '{a} payment was charged more than once, {end}':
+    '{a} pagamento foi cobrado mais de uma vez, {end}',
+  '{a} payments were charged more than once, {end}':
+    '{a} pagamentos foram cobrados mais de uma vez, {end}',
+  '{a} save the client heard succeed never reached storage, {end}':
+    '{a} salvamento que o client ouviu ter dado certo nunca chegou ao storage, {end}',
+  '{a} saves the client heard succeed never reached storage, {end}':
+    '{a} salvamentos que o client ouviu terem dado certo nunca chegaram ao storage, {end}',
+  '{a} read missed a write the same client heard succeed, {end}':
+    '{a} leitura não viu uma escrita que o mesmo client ouviu ter dado certo, {end}',
+  '{a} reads missed a write the same client heard succeed, {end}':
+    '{a} leituras não viram uma escrita que o mesmo client ouviu ter dado certo, {end}',
+  'turned away because every slot was taken and the line was full':
+    'recusada porque todo slot estava ocupado e a fila estava cheia',
+  'given up on because the caller stopped waiting':
+    'abandonada porque quem chamou parou de esperar',
+  'answered with an error': 'respondida com um erro',
+  'lost when a component crashed': 'perdida quando um componente caiu',
+  'sent somewhere with nothing connected to take them':
+    'mandada pra um lugar sem nada ligado pra recebê-la',
+  'passed along too many hops': 'passada adiante por saltos demais',
+  'refused by a rate limiter': 'recusada por um rate limiter',
+  'refused by an open circuit breaker': 'recusada por um circuit breaker aberto',
+  'stopped by a cut connection': 'barrada por uma conexão cortada',
+  'dropped by a connection losing packets':
+    'descartada por uma conexão perdendo pacotes',
+  'sent while no region was serving':
+    'mandada enquanto nenhuma região estava atendendo',
+  'refused because every connection was taken':
+    'recusada porque toda conexão estava ocupada',
+  'refused because they failed authentication':
+    'recusada porque falhou na autenticação',
+  'refused by a full bulkhead': 'recusada por um bulkhead cheio',
+  'dropped after waiting too long for a bulkhead slot':
+    'descartada depois de esperar demais por um slot do bulkhead',
+  'dropped to make room for more important traffic':
+    'descartada pra abrir espaço pra tráfego mais importante',
+  'Every lost request was {phrase}.': 'Toda requisição perdida foi {phrase}.',
+  'Most lost requests ({share}) were {phrase}.':
+    'A maioria das requisições perdidas ({share}) foi {phrase}.',
+  'The largest share of lost requests ({share}) were {phrase}.':
+    'A maior parte das requisições perdidas ({share}) foi {phrase}.',
+  'run {n}': 'execução {n}',
+  'Your design met every goal in all {n} test runs.':
+    'Seu design cumpriu todas as metas nas {n} execuções de teste.',
+  'Not yet': 'Ainda não',
+  'A goal was missed.': 'Uma meta não foi cumprida.',
+  'No request got an answer at all.': 'Nenhuma requisição recebeu resposta.',
+  'Only {share} of the requests sent got an answer by the end, and the rest were still waiting.':
+    'Só {share} das requisições enviadas receberam resposta até o fim, e o resto ainda estava esperando.',
+  'Over budget': 'Acima do orçamento',
+  'This design adds {used} slot and the brief allows {allowed}.':
+    'Este design adiciona {used} slot e o desafio permite {allowed}.',
+  'This design adds {used} slots and the brief allows {allowed}.':
+    'Este design adiciona {used} slots e o desafio permite {allowed}.',
+  'Cannot check yet': 'Ainda não dá pra checar',
+  'As it starts': 'Como começa',
+  'When {what} at {s}s, {why}': 'Quando {what} aos {s}s, {why}',
+  'There is no client left to send traffic. Put one back.':
+    'Não sobrou nenhum client pra mandar tráfego. Coloque um de volta.',
+  'The brief breaks {name} on purpose, and this design no longer has one it can break that way. Put it back.':
+    'O desafio derruba {name} de propósito, e este design não tem mais um que dê pra derrubar desse jeito. Coloque de volta.',
+  'This design has a client the brief does not. Take the new one out.':
+    'Este design tem um client que o desafio não tem. Tire o novo.',
+  'Requests no longer reach every {kind} the brief started with. Put it back or connect it again.':
+    'As requisições não chegam mais a todo {kind} com que o desafio começou. Coloque de volta ou conecte de novo.',
+  'Requests no longer get from {from} to {to}. Connect them again; you can put new parts in between.':
+    'As requisições não vão mais de {from} até {to}. Conecte de novo; você pode colocar partes novas no meio.',
+  '{from} now sends requests straight to {to}, which skips part of the system. Take that connection out.':
+    '{from} agora manda requisições direto pra {to}, pulando parte do sistema. Tire essa conexão.',
+  'This brief allows one new {kind}, and this design adds more. A row of them hides the problem instead of fixing it, so take the extra ones out.':
+    'Este desafio permite um {kind} novo, e este design adiciona mais. Uma fileira deles esconde o problema em vez de corrigir, então tire os extras.',
+  'A new {kind} would answer requests before the work behind it is done, and this brief does not allow one. Take it out.':
+    'Um {kind} novo responderia as requisições antes de o trabalho por trás terminar, e este desafio não permite isso. Tire.',
+  '{name} answers requests without passing them on, so they never reach the rest of the system. Connect it onward or take it out.':
+    '{name} responde as requisições sem passar adiante, então elas nunca chegam ao resto do sistema. Conecte adiante ou tire.',
+  '{region} serves from {active} from the start, so its requests skip {node} and the fault in the brief never touches them. Have {region} serve from {node} first.':
+    '{region} atende a partir de {active} desde o começo, então as requisições pulam {node} e a falha do desafio nunca as atinge. Faça {region} atender primeiro a partir de {node}.',
+
+  /* ---- painel do desafio: estado da checagem ---- */
+  Changed: 'Alterado',
+  'Not checked yet': 'Ainda não checado',
+  Checking: 'Checando',
+  'Checking…': 'Checando…',
+  'Falling behind': 'Ficando pra trás',
+  'Show the brief': 'Mostrar o desafio',
+  'Hide the brief': 'Ocultar o desafio',
+  'Live numbers still include requests from before your change.':
+    'Os números ao vivo ainda incluem requisições de antes da sua mudança.',
+  'Live numbers move with the run on screen. The test runs decide the pass.':
+    'Os números ao vivo acompanham a execução na tela. Quem decide a aprovação são as execuções de teste.',
+  'You changed the design. It gets checked again a second after you stop.':
+    'Você mudou o design. Ele é checado de novo um segundo depois que você parar.',
+  'Your design gets checked a second after it stops changing.':
+    'Seu design é checado um segundo depois que ele parar de mudar.',
+  '{noun} in {seconds}': '{noun} em {seconds}',
+  'You cannot add any slots here.': 'Você não pode adicionar nenhum slot aqui.',
+  'You can add up to {n} more slot.': 'Você pode adicionar até mais {n} slot.',
+  'You can add up to {n} more slots.': 'Você pode adicionar até mais {n} slots.',
+  'Used: {n}.': 'Usados: {n}.',
+  'Give me a hint': 'Me dá uma dica',
+  'Another hint': 'Outra dica',
+  Details: 'Detalhes',
+  'Right now on screen': 'Agora na tela',
+  'Nothing is getting through right now.': 'Nada está passando agora.',
+  'These numbers move with the run on screen. Only the check decides a pass.':
+    'Estes números acompanham a execução na tela. Só a checagem decide a aprovação.',
+  'The check': 'A checagem',
+  'The check plays your design {n} times, each with slightly different random traffic. It counts from {from}s to {to}s of each run.':
+    'A checagem roda o seu design {n} vezes, cada uma com um tráfego aleatório um pouco diferente. Ela conta de {from}s a {to}s de cada execução.',
+  'Then it plays {s}s more, so a try still running can finish before it checks the data.':
+    'Depois roda mais {s}s, pra que uma tentativa ainda em andamento possa terminar antes de ela checar os dados.',
+  'Checking your design': 'Checando o seu design',
+  'Checking run {n} of {total}': 'Checando a execução {n} de {total}',
+  'Closest call: {run}, with {count} requests counted.':
+    'Mais apertada: {run}, com {count} requisições contadas.',
+  'Decided by: {run}, with {count} requests counted.':
+    'Decidido por: {run}, com {count} requisições contadas.',
+  'A slot is one request a component can work on at once. Take some away and it gets checked.':
+    'Um slot é uma requisição que um componente consegue atender ao mesmo tempo. Tire alguns e ele é checado.',
+  'Watch {run}': 'Assistir {run}',
+  'Check again': 'Checar de novo',
+  'Back to my design': 'Voltar pro meu design',
+  'Copy link': 'Copiar link',
+  'Start over': 'Recomeçar',
+  'Next challenge': 'Próximo desafio',
+  'Next challenge: {name}': 'Próximo desafio: {name}',
+
+  /* ---- o que acontece no desafio ---- */
+  'a connection is cut': 'uma conexão é cortada',
+  'a connection starts delivering some calls twice':
+    'uma conexão começa a entregar algumas chamadas duas vezes',
+  'a connection starts losing its answers': 'uma conexão começa a perder as respostas',
+  '{name} goes down': '{name} cai',
+  'one {name} machine crashes': 'uma máquina de {name} cai',
+  '{name} slows down': '{name} fica lento',
+  '{name} starts failing requests': '{name} começa a falhar requisições',
+  '{name} is cut off': '{name} fica isolado',
+  '{name} stalls': '{name} trava',
+  '{name} restarts': '{name} reinicia',
+  Cut: 'Corte',
+  Duplicates: 'Duplicatas',
+  'Lost answers': 'Respostas perdidas',
+  Outage: 'Queda',
+  Crash: 'Queda de máquina',
+  Slowdown: 'Lentidão',
+  Errors: 'Erros',
+  Stall: 'Travamento',
+  Restart: 'Reinício',
+
   /* ---- configurações ---- */
   Language: 'Idioma',
   'Translates the explanations. Technical terms stay as they are on screen. Changing it reloads the page.':

@@ -32,3 +32,11 @@ export interface ExampleTaskOverlay {
   /** One entry per step, in order. Must match the English step count. */
   steps: readonly string[];
 }
+
+export interface ChallengeOverlay {
+  name: string;
+  brief: string;
+  /** One per hint, in order. Must match the English hint count. */
+  hints: readonly string[];
+  lesson: string;
+}
