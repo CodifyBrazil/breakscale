@@ -16,6 +16,12 @@ import { UI_PT_BR } from './pt-BR/ui';
 import { CHALLENGES as CHALLENGES_EN } from '../sim/challenges';
 import { localizeChallenges } from './challenges';
 import { CHALLENGES_PT_BR } from './pt-BR/challenges';
+import { PRESETS as PRESETS_EN } from '../sim/presets';
+import { INCIDENTS as INCIDENTS_EN } from '../sim/incidents';
+import { localizePresets } from './presets';
+import { localizeIncidents } from './incidents';
+import { ANNOTATIONS_PT_BR, PRESETS_PT_BR } from './pt-BR/presets';
+import { INCIDENTS_PT_BR } from './pt-BR/incidents';
 
 /* ==========================================================================
    The pt-BR translation.
@@ -242,6 +248,87 @@ describe('pt-BR challenges', () => {
   });
 });
 
+describe('pt-BR examples', () => {
+  const pt = localizePresets(PRESETS_EN, 'pt-BR');
+  const annotations = PRESETS_EN.flatMap((p) => p.topology.annotations ?? []);
+
+  it('translates every example and every canvas note and section', () => {
+    expect(PRESETS_EN.filter((p) => !PRESETS_PT_BR[p.id]).map((p) => p.id)).toEqual([]);
+    expect(
+      annotations.filter((a) => !(a.id in ANNOTATIONS_PT_BR)).map((a) => a.id),
+    ).toEqual([]);
+    const ids = new Set(annotations.map((a) => a.id));
+    expect(Object.keys(ANNOTATIONS_PT_BR).filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it('keeps names, nodes, edges and settings as they are', () => {
+    pt.forEach((p, i) => {
+      const en = PRESETS_EN[i];
+      expect(p.id).toBe(en.id);
+      expect(p.name).toBe(en.name);
+      expect(p.topology.nodes).toEqual(en.topology.nodes);
+      expect(p.topology.edges).toEqual(en.topology.edges);
+    });
+  });
+
+  it('says the same numbers the English says', () => {
+    pt.forEach((p, i) => {
+      const en = PRESETS_EN[i];
+      expect(numbersPt(p.description), p.id).toEqual(numbersEn(en.description));
+      expect(numbersPt(p.tagline), p.id).toEqual(numbersEn(en.tagline));
+    });
+    for (const a of annotations) {
+      const e = a.kind === 'note' ? a.text : a.label;
+      expect(numbersPt(ANNOTATIONS_PT_BR[a.id]!), a.id).toEqual(numbersEn(e));
+    }
+  });
+});
+
+describe('pt-BR real outages', () => {
+  const pt = localizeIncidents(INCIDENTS_EN, 'pt-BR');
+
+  it('translates every outage, paragraph for paragraph', () => {
+    for (const i of INCIDENTS_EN) {
+      const o = INCIDENTS_PT_BR[i.id];
+      expect(o, i.id).toBeDefined();
+      expect(o.story.length, i.id).toBe(i.story.length);
+      expect(o.captions.length, i.id).toBe(i.captions.length);
+      expect(o.brief.hints.length, i.id).toBe(i.brief.hints.length);
+    }
+  });
+
+  it('keeps the scene, the timings, the source and what the check judges', () => {
+    pt.forEach((i, k) => {
+      const en = INCIDENTS_EN[k];
+      expect(i.scene).toEqual(en.scene);
+      expect(i.source).toEqual(en.source);
+      expect(i.captions.map((c) => c.atMs)).toEqual(en.captions.map((c) => c.atMs));
+      const { name: _a, brief: _b, hints: _c, lesson: _d, ...rest } = i.brief;
+      const { name: _e, brief: _f, hints: _g, lesson: _h, ...enRest } = en.brief;
+      expect(rest).toEqual(enRest);
+    });
+  });
+
+  it('says the same numbers the English says', () => {
+    pt.forEach((i, k) => {
+      const en = INCIDENTS_EN[k];
+      const pairs: [string, string][] = [
+        [en.date, i.date],
+        [en.tagline, i.tagline],
+        [en.simNote, i.simNote],
+        [en.brief.brief, i.brief.brief],
+        [en.brief.lesson, i.brief.lesson],
+        ...en.story.map((s, j): [string, string] => [s, i.story[j]!]),
+        ...en.captions.map((c, j): [string, string] => [c.text, i.captions[j]!.text]),
+        ...en.brief.hints.map((h, j): [string, string] => [h, i.brief.hints[j]!]),
+      ];
+      for (const [e, p] of pairs) {
+        expect(numbersPt(p), `${i.id}: ${p}`).toEqual(numbersEn(e));
+      }
+    });
+  });
+});
+
 describe('pt-BR interface strings', () => {
   /* The files whose copy goes through t(). A literal key in any of them has
      to be in the dictionary, and every dictionary key has to be used, so the
@@ -252,6 +339,8 @@ describe('pt-BR interface strings', () => {
     'learn/TaskCard.tsx',
     'learn/LearningPath.tsx',
     'learn/PassStrip.tsx',
+    'learn/timeline.ts',
+    'learn/bottleneck.ts',
     'components/Glossary.tsx',
     'components/PaletteCard.tsx',
     'components/Tooltip.tsx',
@@ -259,18 +348,35 @@ describe('pt-BR interface strings', () => {
     'components/Challenge.tsx',
     'components/Challenges.tsx',
     'components/briefTrouble.ts',
+    'components/breakCopy.ts',
+    'components/loops.ts',
+    'components/Inspector.tsx',
+    'components/FaultControls.tsx',
+    'components/HintLine.tsx',
+    'components/faultWiring.ts',
     'App.tsx',
     'content/glossary.ts',
   ];
   const source = FILES.map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
-  /* Keys passed straight to t(), tn() or App's tr(). */
-  const asked = [...source.matchAll(/\b(?:t|tn|tr)\(\s*'((?:[^'\\]|\\.)*)'/g)].map(
-    (m) => m[1],
-  );
-  /* Every quoted string in those files: keys picked by a ternary or read
-     from a table (goal names, failure reasons, badges) are among these. */
+  const unescape = (s: string) =>
+    s
+      .replace(/\\u([0-9a-fA-F]{4})/g, (_, h: string) =>
+        String.fromCharCode(parseInt(h, 16)),
+      )
+      .replace(/\\(['"])/g, '$1');
+  /* Keys passed straight to t(), tn() or tr(), in either kind of quote. */
+  const asked = [
+    ...source.matchAll(
+      /\b(?:t|tn|tr)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g,
+    ),
+  ].map((m) => unescape(m[1] ?? m[2] ?? ''));
+  /* Every quoted string in those files: keys picked by a ternary, read from
+     a table (goal names, failure reasons, field hints) or handed to the hint
+     line, which translates what it is given, are among these. */
   const quoted = new Set(
-    [...source.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1]),
+    [...source.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)].map((m) =>
+      unescape(m[1] ?? m[2] ?? ''),
+    ),
   );
   /* Keys built at run time: the step verbs. */
   const VERBS = ['Start', 'Continue', 'Again', 'Open'];

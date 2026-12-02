@@ -5,6 +5,7 @@ import { sanitizeFaults } from './sim/faults';
 import { sanitizeSeed } from './sim/seed';
 import type { Topology } from './sim/types';
 import { isTopology } from './clipboard';
+import { localizeAnnotations } from './i18n/presets';
 
 /* ------------------------------------------------------------------ *
  * A challenge is its own workspace.
@@ -79,7 +80,8 @@ export function conform(challenge: Challenge, design: Topology): Topology {
  * wrong with it.
  */
 export function freshStart(challenge: Challenge): Topology {
-  const start = structuredClone(startDesign(challenge));
+  // The brief's sections keep their labels, so they read in the page's language.
+  const start = localizeAnnotations(structuredClone(startDesign(challenge)));
   const annotations = (start.annotations ?? []).filter((a) => !isNote(a));
   const faults = challenge.faults ? structuredClone([...challenge.faults]) : [];
   return conform(challenge, {

@@ -29,10 +29,11 @@ import { useBarFit } from './useBarFit';
 import { SpeedMeter, advanceAtSpeed, shortfall, stepSpeed, type Speed } from './speed';
 import type { PinnedRun } from './components/pinnedRun';
 import { Engine } from './sim/engine';
-import { PRESETS, makeNode } from './sim/presets';
+import { makeNode } from './sim/presets';
+import { PRESETS } from './i18n/presets';
 import { CHALLENGES, challengeById } from './i18n/challenges';
 import { t as tr } from './i18n/t';
-import { captionAt, INCIDENT_BRIEFS, INCIDENTS, incidentById } from './sim/incidents';
+import { captionAt, INCIDENT_BRIEFS, INCIDENTS, incidentById } from './i18n/incidents';
 import { evaluate, lockedFieldsFor } from './sim/challenge';
 import type { Challenge } from './sim/challenge';
 import { canonical, designKey, judgedTopology, startDesign } from './sim/judge';
@@ -3811,7 +3812,12 @@ export default function App() {
         const e =
           topology.edges.find((x) => x.id === id) ??
           ranDesign?.edges.find((x) => x.id === id);
-        return e ? `the connection from ${label(e.from)} to ${label(e.to)}` : id;
+        return e
+          ? tr('the connection from {from} to {to}', {
+              from: label(e.from),
+              to: label(e.to),
+            })
+          : id;
       },
     };
   }, [nodeNames, topology.edges, ranDesign]);

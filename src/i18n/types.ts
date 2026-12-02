@@ -40,3 +40,20 @@ export interface ChallengeOverlay {
   hints: readonly string[];
   lesson: string;
 }
+
+export interface PresetOverlay {
+  tagline: string;
+  description: string;
+}
+
+export interface IncidentOverlay {
+  name: string;
+  date: string;
+  tagline: string;
+  /** One per paragraph, in order. Must match the English count. */
+  story: readonly string[];
+  simNote: string;
+  /** One per caption, in order; the times come from the English. */
+  captions: readonly string[];
+  brief: ChallengeOverlay;
+}

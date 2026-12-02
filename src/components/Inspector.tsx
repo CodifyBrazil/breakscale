@@ -50,6 +50,7 @@ import {
 import { useSettledHealth } from './settledHealth';
 import { closeTooltip, openGlossaryEntry, Term } from './Tooltip';
 import { HintLine } from './HintLine';
+import { t, tn } from '../i18n/t';
 import { readoutFor } from './Canvas';
 import { readoutTermFor } from './readoutTerms';
 import { GLOSSARY_BY_ID } from '../content/glossary';
@@ -591,13 +592,16 @@ const TRAFFIC_HINT: Readonly<Record<string, ReactNode>> = {
     'A quiet night and a busy afternoon, from a quarter of the rate to twice it.',
   bursty: (
     <>
-      Same average, but requests come in <Term id="bursty-traffic">clumps</Term>.
+      {tn('Same average, but requests come in {clumps}.', {
+        clumps: <Term id="bursty-traffic">{t('clumps')}</Term>,
+      })}
     </>
   ),
   herd: (
     <>
-      Once a cycle, a <Term id="thundering-herd">herd</Term> of callers piles in on top
-      of the normal rate.
+      {tn('Once a cycle, a {herd} of callers piles in on top of the normal rate.', {
+        herd: <Term id="thundering-herd">{t('herd')}</Term>,
+      })}
     </>
   ),
 };
@@ -639,8 +643,14 @@ function contextHint(field: Field, config: NodeConfig): string | undefined {
     const seconds = size / config.rps;
     const said = seconds < 10 ? seconds.toFixed(1) : formatCount(Math.round(seconds));
     const spreadMs = effectiveHerdSpreadMs(config);
-    const when = spreadMs > 0 ? `within ${formatMs(spreadMs)}` : 'in one instant';
-    return `That is ${said} seconds of normal traffic arriving ${when}.`;
+    return spreadMs > 0
+      ? t('That is {s} seconds of normal traffic arriving within {ms}.', {
+          s: said,
+          ms: formatMs(spreadMs),
+        })
+      : t('That is {s} seconds of normal traffic arriving in one instant.', {
+          s: said,
+        });
   }
   return undefined;
 }
@@ -826,7 +836,10 @@ const FIELD_SPECS: Record<Field, FieldSpec> = {
     liveHint: (v) =>
       v <= 0
         ? 'Every one of the 64 keys is equally likely, about 1.6% of requests each.'
-        : `The hottest of the 64 keys gets ${formatPct(hottestKeyShare(v))} of requests, and a sharded store sends all of them to one partition.`,
+        : t(
+            'The hottest of the 64 keys gets {share} of requests, and a sharded store sends all of them to one partition.',
+            { share: formatPct(hottestKeyShare(v)) },
+          ),
   },
   traffic: {
     control: 'choice',
@@ -883,7 +896,10 @@ const FIELD_SPECS: Record<Field, FieldSpec> = {
     liveHint: (v) =>
       v <= 0
         ? 'Every caller fires in the same millisecond.'
-        : `Each caller first waits a random delay of up to ${formatMs(v)}, so the herd arrives spread out.`,
+        : t(
+            'Each caller first waits a random delay of up to {ms}, so the herd arrives spread out.',
+            { ms: formatMs(v) },
+          ),
   },
   hotKeyFraction: {
     control: 'slider',

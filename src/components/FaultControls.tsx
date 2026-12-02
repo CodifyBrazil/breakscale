@@ -25,6 +25,7 @@ import {
   strandedStatus,
 } from './faultWiring';
 import type { CableInfo } from './faultWiring';
+import { t } from '../i18n/t';
 
 /* ------------------------------------------------------------------ *
  * Fault controls
@@ -212,7 +213,7 @@ export function NodeFaultControls({
           <HintLine
             id={`${id}-hint`}
             about="Restart"
-            text={`Stops it, then it starts again by itself. Work in progress is lost.${restartLoses ? ` ${restartLoses}` : ''}`}
+            text={`${t('Stops it, then it starts again by itself. Work in progress is lost.')}${restartLoses ? ` ${t(restartLoses)}` : ''}`}
           />
         </div>
       );
@@ -233,7 +234,10 @@ export function NodeFaultControls({
           <HintLine
             id={`${id}-hint`}
             about="Crash one instance"
-            text={`Stops one of its ${instances} machines. The work on that machine is lost, and the other ${instances - 1} keep serving with fewer slots between them.`}
+            text={t(
+              'Stops one of its {n} machines. The work on that machine is lost, and the other {rest} keep serving with fewer slots between them.',
+              { n: instances, rest: instances - 1 },
+            )}
           />
         </div>
       );

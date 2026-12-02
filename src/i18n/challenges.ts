@@ -1,8 +1,6 @@
 import type { Challenge } from '../sim/challenge';
-import {
-  CHALLENGES as CHALLENGES_EN,
-  challengeById as briefByIdEn,
-} from '../sim/challenges';
+import { CHALLENGES as CHALLENGES_EN } from '../sim/challenges';
+import { INCIDENT_BRIEFS } from './incidents';
 import { LOCALE, type Locale } from './locale';
 import type { ChallengeOverlay } from './types';
 import { CHALLENGES_PT_BR } from './pt-BR/challenges';
@@ -46,7 +44,7 @@ export const CHALLENGES: Challenge[] = localizeChallenges(CHALLENGES_EN, LOCALE)
 
 const BY_ID: ReadonlyMap<string, Challenge> = new Map(CHALLENGES.map((c) => [c.id, c]));
 
-/** A brief by id, the real incidents' included (those are still English). */
+/** A brief by id, the real incidents' included. */
 export function challengeById(id: string): Challenge | undefined {
-  return BY_ID.get(id) ?? briefByIdEn(id);
+  return BY_ID.get(id) ?? INCIDENT_BRIEFS.find((c) => c.id === id);
 }

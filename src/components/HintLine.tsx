@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import { splitHint } from './splitHint';
+import { t } from '../i18n/t';
 
 /**
  * One hint line, with the rest of a long hint on hover or focus.
@@ -19,6 +20,9 @@ export function HintLine({
   id?: string;
 }) {
   const id = useId();
+  // A plain hint is English source text: translate it here, once, for every
+  // field. A hint with markup in it arrives already built.
+  if (typeof text === 'string') text = t(text);
   if (typeof text !== 'string') {
     return (
       <p id={pid} className="ins-hint">
@@ -46,7 +50,7 @@ export function HintLine({
         <button
           type="button"
           className="ins-more-btn"
-          aria-label={`More about ${about}`}
+          aria-label={t('More about {name}', { name: about })}
           aria-describedby={id}
         >
           <Info size={14} strokeWidth={2} aria-hidden="true" />
